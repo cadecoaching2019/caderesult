@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CADE Coaching - Result Search</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #800000;
+        }
+        input, button {
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button {
+            background: #800000;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #a00000;
+        }
+        #result {
+            margin-top: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            background: white;
+            display: inline-block;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <h1>CADE Coaching - Result Search</h1>
+    <input type="text" id="rollInput" placeholder="Enter Roll Number">
+    <button onclick="searchResult()">Search</button>
+    <div id="result"></div>
+
+    <script>
+        let resultsData = [];
+
+        // এখানে তোমার Google Sheets CSV লিঙ্ক বসাও
+        const csvUrl = "YOUR_CSV_LINK_HERE";
+
+        fetch(csvUrl)
+        .then(res => res.text())
+        .then(csv => {
+            let rows = csv.split("\n").map(r => r.split(","));
+            let headers = rows.shift();
+            resultsData = rows.map(r => {
+                let obj = {};
+                headers.forEach((h, i) => obj[h.trim()] = r[i]?.trim());
+                return obj;
+            });
+        });
+
+        function searchResult() {
+            let roll = document.getElementById("rollInput").value.trim();
+            let student = resultsData.find(s => s.Roll === roll);
+            if (student) {
+                document.getElementById("result").innerHTML =
+                    `Name: ${student.Name}<br>Result: ${student.Result}`;
+            } else {
+                document.getElementById("result").innerHTML = "No record found.";
+            }
+        }
+    </script>
+</body>
+</html>
